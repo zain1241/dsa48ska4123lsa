@@ -158,7 +158,7 @@ local function findPresents()
 		return result
 	end
 
-	for i = 1, 6 do
+	for i = 1, 5 do
 		local folder = breakables:FindFirstChild("Christmas" .. i)
 
 		if folder then
