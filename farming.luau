@@ -104,7 +104,7 @@ function farming.season(...)
 				local remote = remotes:WaitForChild("ClaimAll", 3)
 				assert(remote, "ClaimAll not found")
 				
-				remote:FireServer()
+				remote:InvokeServer()
 			end)
 			
 			if not success then
