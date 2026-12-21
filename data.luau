@@ -1,9 +1,10 @@
+--!nonstrict
 local data = {}
 
 data.actives = {
 	--farming
 	--unit
-	season = false,
+	season = true,
 	
 	
 	--settings global
@@ -11,7 +12,7 @@ data.actives = {
 	
 	--other settings
 	script_name = "Universe Pets",
-	position_script = UDim2.new(0.22, 0, 0.5, 0),
+	position_script = UDim2.new(0.753, 0,0.61, 0),
 }
 
 return data
