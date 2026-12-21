@@ -796,7 +796,7 @@ function menu.main_nav()
 
 		navigationButtons[name] = b
 	end
-	
+
 	--addNavigation("Home", "rbxassetid://15332137726", 1)
 	addNavigation("Farming", "rbxassetid://15332137726", 2)
 	--addNavigation("Planters", "rbxassetid://13060262529", 3)
@@ -907,7 +907,7 @@ function menu.dop_create()
 		r.BackgroundTransparency = 0.2
 		r.BorderSizePixel = 0
 		r.Text = ""
-		r.Size = UDim2_new(0.351, -12, 0, 30)
+		r.Size = UDim2_new(0.351, -12, 0.28, 0)
 		r.LayoutOrder = order or 0
 		r.ZIndex = 1004
 		r.Parent = parent
@@ -919,12 +919,12 @@ function menu.dop_create()
 		t.BackgroundTransparency = 1
 		t.BorderSizePixel = 0
 		t.Position = UDim2_new(0, 10, 0, 0)
-		t.Size = UDim2_new(0.62, -10, 1, 0)
+		t.Size = UDim2_new(0.62, 0, 1, 0)
 		t.ZIndex = 1005
 		t.Font = Font_Bold
 		t.Text = tostring(d.text or "er")
 		t.TextColor3 = WHITE
-		t.TextScaled = false
+		t.TextScaled = true
 		t.TextSize = 15
 		t.TextXAlignment = TextX_Left
 		t.Parent = r
@@ -938,7 +938,7 @@ function menu.dop_create()
 		b.AutoButtonColor = false
 		b.BorderSizePixel = 0
 		b.Position = UDim2_new(1, -7, 0.5, 0)
-		b.Size = UDim2_new(0, 23, 0, 23)
+		b.Size = UDim2_new(0.16, 0, 0.8, 0)
 		b.ZIndex = 1005
 		b.Font = Font_Bold
 		b.TextColor3 = Color3_fromRGB(92, 92, 98)
@@ -1016,7 +1016,7 @@ function menu.dop_create()
 		end
 		return o
 	end
-	
+
 	local function addstats(parent, d, order)
 		if not parent or type(d) ~= "table" then return end
 
@@ -1873,7 +1873,7 @@ function menu.dop_create()
 		l.BackgroundColor3 = Color3_fromRGB(28, 26, 31)
 		l.BackgroundTransparency = 0.6
 		l.BorderSizePixel = 0
-		l.Size = d.size or UDim2_new(1, -12, 0, 36)
+		l.Size = d.size or UDim2_new(1, 0, 0, 30)
 		l.LayoutOrder = order or 0
 		l.ZIndex = 1003
 		l.ClipsDescendants = false
@@ -1890,14 +1890,14 @@ function menu.dop_create()
 		h.Name = "Header"
 		h.BackgroundTransparency = 1
 		h.BorderSizePixel = 0
-		h.Size = d.header_size or UDim2_new(0.976, 0, 0, 32)
+		h.Size = d.header_size or UDim2_new(0.976, 0, 0, 40)
 		h.LayoutOrder = 0
 		h.ZIndex = 1004
 		h.Text = tostring(d.name or order or "List")
 		h.Font = Font_Bold
 		h.TextColor3 = WHITE
-		h.TextScaled = false
-		h.TextSize = 18
+		h.TextScaled = true
+		h.TextSize = 34
 		h.TextXAlignment = TextX_Left
 		h.Parent = l
 
@@ -2077,7 +2077,7 @@ function menu.dop_create()
 		--		},
 		--	},
 		--},
-		
+
 		{
 			name = "Farming",
 			lists = {
@@ -2300,6 +2300,19 @@ function menu.client_menu()
 
 	local frame = playerGui:FindFirstChild("ScreenGui"):FindFirstChild("EggHuntLayerVisualOnly")
 	menu.input(frame, frame.Tab)
+	
+	local screenGui = playerGui:FindFirstChild("ScreenGui")
+	local guiHidden = false
+
+	uis.InputBegan:Connect(function(input, gameProcessed)
+		if gameProcessed then return end
+
+		if input.KeyCode == Enum.KeyCode.RightShift then
+			guiHidden = not guiHidden
+			screenGui.Enabled = not guiHidden
+		end
+	end)
+
 end
 
 return menu
