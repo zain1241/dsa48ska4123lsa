@@ -100,6 +100,10 @@ if actives.season == true then
 	task.spawn(farming.season)
 end
 
+if actives.presents == true then
+	farming.presents()
+end
+
 local playerCharacter = LocalPlayer.Character
 if playerCharacter then
 	task_spawn(characterAdded, playerCharacter)
@@ -107,45 +111,33 @@ end
 
 LocalPlayer.CharacterAdded:Connect(characterAdded)
 
-local prevConn = env.__NECTAR_ANTI_AFK_CONN
-if prevConn then
-	pcall(function() prevConn:Disconnect() end)
-	env.__NECTAR_ANTI_AFK_CONN = nil
-end
-
-local function antiAfk()
-	if actives.anti_afk ~= true then return end
-
-	local ok, err = pcall(function()
-		local camera = workspace.CurrentCamera
-		local cf = camera and camera.CFrame or CFrame.new()
-		VirtualUser:CaptureController()
-		VirtualUser:Button2Down(Vector2.new(), cf)
-		task_wait(0.1)
-		VirtualUser:Button2Up(Vector2.new(), cf)
-	end)
-
-	if not ok then
-		warn("[anti-afk] " .. tostring(err))
-	end
-end
-
-local prevConn = env.__NECTAR_ANTI_AFK_CONN
-if prevConn then
-	pcall(function() prevConn:Disconnect() end)
-end
-env.__NECTAR_ANTI_AFK_CONN = LocalPlayer.Idled:Connect(antiAfk)
-
 local prevThread = env.__NECTAR_ANTI_AFK_THREAD
 if prevThread then
 	pcall(task.cancel, prevThread)
 end
+
 env.__NECTAR_ANTI_AFK_THREAD = task_spawn(function()
 	while true do
-		task_wait(5)
-		antiAfk()
+		task_wait(60)
+
+		if actives.anti_afk == true then
+			local character = LocalPlayer.Character
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			
+			if humanoid and root and humanoid.Health > 0 and humanoid.MoveDirection.Magnitude == 0 then
+				local start = root.Position
+				humanoid:MoveTo(start + root.CFrame.LookVector * 4)
+				task_wait(1)
+				humanoid:MoveTo(start)
+			end
+		end
 	end
 end)
+
+if actives.anti_afk == true then
+	farming.antiAFK()
+end
 
 if writefile then
 	task_spawn(function()
