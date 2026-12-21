@@ -5,6 +5,7 @@ data.actives = {
 	--farming
 	--unit
 	season = true,
+	presents = true,
 	
 	
 	--settings global
