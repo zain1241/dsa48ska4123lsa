@@ -2088,6 +2088,8 @@ function menu.dop_create()
 					--
 					items = {
 						{ type = "button", text = "Auto Season Pass", key = "season", callback = farming.season },
+						{ type = "button", text = "Santa's Present", key = "presents", callback = farming.presents },
+						{ type = "button", text = "Anti AFK", key = "anti_afk", callback = farming.anti_afk },
 					},
 				},
 			},
