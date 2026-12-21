@@ -96,6 +96,10 @@ if not ok then
 	warn("er create menu:\n" .. tostring(err))
 end
 
+if actives.season == true then
+	task.spawn(farming.season)
+end
+
 local playerCharacter = LocalPlayer.Character
 if playerCharacter then
 	task_spawn(characterAdded, playerCharacter)
@@ -109,60 +113,39 @@ if prevConn then
 	env.__NECTAR_ANTI_AFK_CONN = nil
 end
 
-local ANTI_AFK_KEY = "anti_afk"
-local JIGGLE_KEYS = { Enum.KeyCode.LeftShift, Enum.KeyCode.LeftControl, Enum.KeyCode.Tab }
-local JIGGLE_N = #JIGGLE_KEYS
-local LEFT_SHIFT = Enum.KeyCode.LeftShift
-local emptyVec = Vector2.new()
+local function antiAfk()
+	if actives.anti_afk ~= true then return end
 
-local function jiggle()
-	local dx = random(-3, 3)
-	local dy = random(-3, 3)
-	VirtualUser:SendMouseMoveEvent(dx, dy, true, game)
-	task_wait(0.05)
-	VirtualUser:SendMouseMoveEvent(-dx, -dy, true, game)
-	task_wait(0.05)
-
-	local key = JIGGLE_KEYS[random(JIGGLE_N)]
-	VirtualUser:SendKeyEvent(true, key, false, game)
-	task_wait(0.05)
-	VirtualUser:SendKeyEvent(false, key, false, game)
-end
-
-env.__NECTAR_ANTI_AFK_CONN = LocalPlayer.Idled:Connect(function()
-	if actives[ANTI_AFK_KEY] ~= true then return end
-
-	pcall(function()
+	local ok, err = pcall(function()
+		local camera = workspace.CurrentCamera
+		local cf = camera and camera.CFrame or CFrame.new()
 		VirtualUser:CaptureController()
-		VirtualUser:ClickButton2(emptyVec)
+		VirtualUser:Button2Down(Vector2.new(), cf)
+		task_wait(0.1)
+		VirtualUser:Button2Up(Vector2.new(), cf)
 	end)
-	task_wait(0.1)
 
-	pcall(function()
-		VirtualUser:SendMouseMoveEvent(random(-5, 5), random(-5, 5), true, game)
-	end)
-	task_wait(0.1)
-
-	pcall(function()
-		VirtualUser:SendKeyEvent(true, LEFT_SHIFT, false, game)
-		task_wait(0.05)
-		VirtualUser:SendKeyEvent(false, LEFT_SHIFT, false, game)
-	end)
-end)
-
-if not env.__NECTAR_ANTI_AFK_WORKER then
-	env.__NECTAR_ANTI_AFK_WORKER = true
-
-	task_spawn(function()
-		while LocalPlayer.Parent do
-			task_wait(45)
-			if actives[ANTI_AFK_KEY] == true then
-				pcall(jiggle)
-			end
-		end
-		env.__NECTAR_ANTI_AFK_WORKER = false
-	end)
+	if not ok then
+		warn("[anti-afk] " .. tostring(err))
+	end
 end
+
+local prevConn = env.__NECTAR_ANTI_AFK_CONN
+if prevConn then
+	pcall(function() prevConn:Disconnect() end)
+end
+env.__NECTAR_ANTI_AFK_CONN = LocalPlayer.Idled:Connect(antiAfk)
+
+local prevThread = env.__NECTAR_ANTI_AFK_THREAD
+if prevThread then
+	pcall(task.cancel, prevThread)
+end
+env.__NECTAR_ANTI_AFK_THREAD = task_spawn(function()
+	while true do
+		task_wait(5)
+		antiAfk()
+	end
+end)
 
 if writefile then
 	task_spawn(function()
