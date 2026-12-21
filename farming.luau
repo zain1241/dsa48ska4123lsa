@@ -23,6 +23,8 @@ local find = {
 local farming = {}
 local noCollision, movement
 
+local seasonrun = false
+
 local function resetCharacterState()
 	local character = find.player.Character
 	if not character then
@@ -83,33 +85,36 @@ function farming.control(...)
 end
 
 function farming.season(...)
-	if farming._seasonWorker then
+	if seasonrun then
 		return
 	end
-	farming._seasonWorker = true
+	
+	seasonrun = true
+	print(1)
 	
 	task.spawn(function()
-		local player = find.player
-		local RS = game:GetService("ReplicatedStorage")
-		local remote = RS:WaitForChild("HalloweenPass", 10):WaitForChild("Remotes", 10):WaitForChild("ClaimAll", 10)
-		
 		while actives.season == true do
-			local ok, text = pcall(function()
-				local gui = player.PlayerGui
-				local xp = gui.UI.Base.Frames.SeasonPass.Main.Pages.Pass.XPText
-				return xp.Text
+			local success, err = pcall(function()
+				local player = find.player
+				local RS = game:GetService("ReplicatedStorage")
+				local pass = RS:WaitForChild("HalloweenPass", 3)
+				assert(pass, "HalloweenPass not found")
+				local remotes = pass:WaitForChild("Remotes", 3)
+				assert(remotes, "Remotes not found")
+				local remote = remotes:WaitForChild("ClaimAll", 3)
+				assert(remote, "ClaimAll not found")
+				
+				remote:FireServer()
 			end)
-
-			if ok and text == "Max!" then
-				pcall(function()
-					remote:InvokeServer()
-				end)
+			
+			if not success then
+				warn("season error:", err)
 			end
-
-			task.wait(10)
+			
+			task.wait(math.random(9, 17))
 		end
-
-		farming._seasonWorker = false
+		
+		seasonrun = false
 	end)
 end
 
