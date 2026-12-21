@@ -151,49 +151,31 @@ end
 
 local function findPresents()
 	local result = {}
-	local breakables = workspace:FindFirstChild("Breakables")
+	local folder = workspace:FindFirstChild("SantaGifts")
 
-	if not breakables then
-		warn("[Nectar] Breakables not found")
+	if not folder then
+		warn("[Nectar] SantaGifts not found")
 		return result
 	end
 
-	for i = 1, 5 do
-		local folder = breakables:FindFirstChild("Christmas" .. i)
+	for _, object in ipairs(folder:GetChildren()) do
+		if object.Name:match("^Present") then
+			local primary = object:FindFirstChild("Primary", true)
 
-		if folder then
-			--print("[Nectar] Found folder:", folder:GetFullName())
+			local prompt = primary and primary:FindFirstChildWhichIsA(
+				"ProximityPrompt",
+				true
+			)
 
-			for _, object in ipairs(folder:GetChildren()) do
-				local prompt = object:FindFirstChildWhichIsA(
-					"ProximityPrompt", true
-				)
+			if primary and primary:IsA("BasePart")
+				and prompt then
 
-				if prompt then
-					local primary = object:FindFirstChild("Primary", true)
-					local position
-
-					if primary and primary:IsA("BasePart") then
-						position = primary.Position
-					elseif object:IsA("Model") then
-						position = object:GetPivot().Position
-					elseif object:IsA("BasePart") then
-						position = object.Position
-					end
-
-					if position then
-						--print("[Nectar] Present found:", object:GetFullName())
-
-						table.insert(result, {
-							object = object,
-							prompt = prompt,
-							position = position
-						})
-					end
-				end
+				table.insert(result, {
+					object = object,
+					prompt = prompt,
+					position = primary.Position
+				})
 			end
-		else
-			warn("[Nectar] Missing folder: Christmas" .. i)
 		end
 	end
 
