@@ -229,13 +229,13 @@ local function getServerTime()
 	return formatTime(workspace.DistributedGameTime)
 end
 
--- Трекер: считает сколько прибавилось за последние 60 сек, переводит в /час.
--- Игнорирует падения (например, когда пыльца обнулилась после конверта).
+-- ￒ￰￥￪￥￰: ￱￷￨￲￠￥￲ ￱￪￮￫￼￪￮ ￯￰￨￡￠￢￨￫￮￱￼ ￧￠ ￯￮￱￫￥￤￭￨￥ 60 ￱￥￪, ￯￥￰￥￢￮￤￨￲ ￢ /￷￠￱.
+-- ￈￣￭￮￰￨￰￳￥￲ ￯￠￤￥￭￨￿ (￭￠￯￰￨￬￥￰, ￪￮￣￤￠ ￯￻￫￼￶￠ ￮￡￭￳￫￨￫￠￱￼ ￯￮￱￫￥ ￪￮￭￢￥￰￲￠).
 local function makeRateTracker(getter)
 	local samples = {}
 	local lastV = nil
 	local lastT = nil
-	local WINDOW = 60 -- окно в секундах
+	local WINDOW = 60 -- ￮￪￭￮ ￢ ￱￥￪￳￭￤￠￵
 
 	return function()
 		local value = getter()
@@ -243,7 +243,7 @@ local function makeRateTracker(getter)
 
 		local now = tick()
 
-		-- если значение выросло — записываем прирост
+		-- ￥￱￫￨ ￧￭￠￷￥￭￨￥ ￢￻￰￮￱￫￮ ﾗ ￧￠￯￨￱￻￢￠￥￬ ￯￰￨￰￮￱￲
 		if lastV ~= nil and lastT ~= nil and now > lastT then
 			local delta = value - lastV
 			if delta > 0 then
@@ -254,12 +254,12 @@ local function makeRateTracker(getter)
 		lastV = value
 		lastT = now
 
-		-- чистим старые сэмплы
+		-- ￷￨￱￲￨￬ ￱￲￠￰￻￥ ￱�￬￯￫￻
 		while #samples > 0 and (now - samples[1].t) > WINDOW do
 			table.remove(samples, 1)
 		end
 
-		-- считаем сумму приростов и время
+		-- ￱￷￨￲￠￥￬ ￱￳￬￬￳ ￯￰￨￰￮￱￲￮￢ ￨ ￢￰￥￬￿
 		local total = 0
 		for i = 1, #samples do
 			total = total + samples[i].amount
@@ -269,7 +269,7 @@ local function makeRateTracker(getter)
 		if #samples >= 2 then
 			local span = now - samples[1].t
 			if span > 1 then
-				rate = total / span * 3600 -- в час
+				rate = total / span * 3600 -- ￢ ￷￠￱
 			end
 		end
 
@@ -907,7 +907,7 @@ function menu.dop_create()
 		r.BackgroundTransparency = 0.2
 		r.BorderSizePixel = 0
 		r.Text = ""
-		r.Size = UDim2_new(0.351, -12, 0.28, 0)
+		r.Size = UDim2_new(0.32, 0, 0.28, 0)
 		r.LayoutOrder = order or 0
 		r.ZIndex = 1004
 		r.Parent = parent
@@ -1890,14 +1890,14 @@ function menu.dop_create()
 		h.Name = "Header"
 		h.BackgroundTransparency = 1
 		h.BorderSizePixel = 0
-		h.Size = d.header_size or UDim2_new(0.976, 0, 0, 40)
+		h.Size = d.header_size or UDim2_new(0.976, 0, 0, 30)
 		h.LayoutOrder = 0
 		h.ZIndex = 1004
 		h.Text = tostring(d.name or order or "List")
 		h.Font = Font_Bold
 		h.TextColor3 = WHITE
-		h.TextScaled = true
-		h.TextSize = 34
+		h.TextScaled = false
+		h.TextSize = 24
 		h.TextXAlignment = TextX_Left
 		h.Parent = l
 
@@ -2041,8 +2041,8 @@ function menu.dop_create()
 		p.Name = "Section-" .. tostring(name)
 		p.BackgroundTransparency = 1
 		p.BorderSizePixel = 0
-		p.Position = UDim2_new(0, 6, 0, 8)
-		p.Size = UDim2_new(1, -12, 1, -16)
+		p.Position = UDim2_new(0.01, 0, 0.01, 0)
+		p.Size = UDim2_new(0.98, 0, 0.98, 0)
 		p.ZIndex = 1002
 		p.Visible = false
 		p.ClipsDescendants = true
@@ -2302,7 +2302,7 @@ function menu.client_menu()
 
 	local frame = playerGui:FindFirstChild("ScreenGui"):FindFirstChild("EggHuntLayerVisualOnly")
 	menu.input(frame, frame.Tab)
-	
+
 	local screenGui = playerGui:FindFirstChild("ScreenGui")
 	local guiHidden = false
 
